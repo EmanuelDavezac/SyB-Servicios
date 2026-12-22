@@ -4,7 +4,7 @@ import { Prisma, type insumo as InsumoModel } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { serializar } from "@/lib/serializar";
 import { revalidatePath } from "next/cache";
-import { ESTADOS_COMPROBANTE, TIPOS_COMPROBANTE_FACTURABLE, esTipoFacturable } from "@/lib/estadoComprobante";
+import { ESTADOS_COMPROBANTE, TIPOS_COMPROBANTE_FACTURABLE, TIPO_REMITO, esTipoFacturable } from "@/lib/estadoComprobante";
 import { calcularImportes, alicuotaValida, ALICUOTA_IVA_DEFAULT, type ImportesComprobante } from "@/lib/comprobantes";
 import { requerirUsuario } from "@/lib/sesion";
 import { fechaActualArgentina } from "@/lib/fechas";
@@ -56,6 +56,63 @@ export async function getComprobantes() {
     return serializar(comprobantes);
   } catch (error) {
     console.error("Error fetching comprobantes:", error);
+    return [];
+  }
+}
+
+// Remitos: viven en la tabla comprobante (tipo = "Remito") pero tienen su
+// propia seccion /remitos. No llevan saldo ni estado de pago (NO_APLICA, o
+// ANULADA si se anularon) y no mueven stock.
+export async function getRemitos() {
+  try {
+    await requerirUsuario();
+    const remitos = await prisma.comprobante.findMany({
+      where: { tipo: TIPO_REMITO },
+      include: {
+        orden_trabajo: {
+          include: { cliente: true },
+        },
+      },
+      orderBy: [
+        { fecha_emision: "desc" },
+        { id_comprobante: "desc" },
+      ],
+    });
+    return serializar(remitos);
+  } catch (error) {
+    console.error("Error fetching remitos:", error);
+    return [];
+  }
+}
+
+// Ordenes a las que se les puede emitir un remito: cualquier estado (el remito
+// puede salir con la entrega, antes de finalizar o de facturar), siempre que
+// el cliente siga activo (crearComprobante rechaza clientes dados de baja).
+export async function getOrdenesParaRemito() {
+  try {
+    await requerirUsuario();
+    const ordenes = await prisma.orden_trabajo.findMany({
+      where: {
+        // estado es Boolean? : un NULL cuenta como activo (NOT false lo excluiria)
+        OR: [
+          { id_cliente: null },
+          { cliente: { estado: true } },
+          { cliente: { estado: null } },
+        ],
+      },
+      select: {
+        id_orden: true,
+        estado_trabajo: true,
+        cliente: { select: { id_cliente: true, nombre: true, apellido: true } },
+      },
+      orderBy: [
+        { fecha_creacion: "desc" },
+        { id_orden: "desc" },
+      ],
+    });
+    return ordenes;
+  } catch (error) {
+    console.error("Error fetching ordenes para remito:", error);
     return [];
   }
 }
@@ -408,6 +465,7 @@ export async function crearComprobante(data: {
     });
 
     revalidatePath("/comprobantes");
+    revalidatePath("/remitos");
     revalidatePath("/insumos");
     revalidatePath("/ordenes");
     return { success: true, comprobante: JSON.parse(JSON.stringify(nuevaComprobante)) };

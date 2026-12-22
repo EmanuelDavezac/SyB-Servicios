@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/ordenes", icon: "fa-clipboard-list", label: "Órdenes" },
   { href: "/presupuestos", icon: "fa-file-signature", label: "Presupuestos" },
   { href: "/comprobantes", icon: "fa-file-invoice-dollar", label: "Comprobantes" },
+  { href: "/remitos", icon: "fa-truck-ramp-box", label: "Remitos" },
   { href: "/informes-tecnicos", icon: "fa-file-lines", label: "Informe Técnico" },
   { href: "/cobros", icon: "fa-hand-holding-dollar", label: "Cobros" },
   { href: "/reportes", icon: "fa-chart-pie", label: "Reportes" },

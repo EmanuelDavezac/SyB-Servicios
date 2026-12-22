@@ -1,6 +1,6 @@
 import { getComprobantes, getOrdenesPendientesFacturacion } from "@/actions/comprobantes";
 import { obtenerClientesConDeuda, obtenerCobros } from "@/actions/cobros";
-import { ESTADOS_COMPROBANTE } from "@/lib/estadoComprobante";
+import { ESTADOS_COMPROBANTE, TIPO_REMITO } from "@/lib/estadoComprobante";
 import FiltrosComprobantes from "@/components/FiltrosComprobantes";
 import ModalComprobante from "@/components/ModalComprobante";
 import ModalCobro from "@/components/ModalCobro";
@@ -49,10 +49,10 @@ export default async function ComprobantesPage({
         obtenerCobros(),
     ]);
 
-    // Los informes técnicos son solo texto (no se cobran, no generan deuda):
-    // tienen su propia sección en /informes-tecnicos y no aparecen acá.
+    // Los informes técnicos y los remitos no se cobran ni generan deuda:
+    // tienen su propia sección (/informes-tecnicos, /remitos) y no aparecen acá.
     const filasComprobante: FilaComprobante[] = comprobantesOriginales
-        .filter((f) => f.tipo !== "Informe Tecnico")
+        .filter((f) => f.tipo !== "Informe Tecnico" && f.tipo !== TIPO_REMITO)
         .map((f) => {
         const cliente = f.orden_trabajo?.cliente;
         const nombreCliente = cliente

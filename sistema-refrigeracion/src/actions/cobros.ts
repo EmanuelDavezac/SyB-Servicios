@@ -253,6 +253,8 @@ export async function anularComprobante(id_comprobante: number) {
     });
 
     revalidatePath("/comprobantes");
+    revalidatePath("/remitos");
+    revalidatePath("/ordenes");
     revalidatePath("/cobros");
     revalidatePath("/reportes");
     revalidatePath("/insumos");

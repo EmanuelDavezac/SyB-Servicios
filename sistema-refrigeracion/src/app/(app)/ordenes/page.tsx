@@ -183,6 +183,17 @@ export default async function OrdenesPage({ searchParams }: { searchParams: Prom
                                         </>
                                         )}
 
+                                        {/* Botón Remito → disponible en cualquier estado, facturada o no:
+                                            el remito documenta la entrega y no mueve stock ni deuda */}
+                                        <Link
+                                            href={`/remitos?orden=${orden.id_orden}`}
+                                            prefetch={false}
+                                            title="Generar Remito"
+                                            className="text-emerald-600 hover:text-emerald-800 ml-2"
+                                        >
+                                            <i className="fas fa-truck-ramp-box" />
+                                        </Link>
+
                                         {/* Botón Eliminar → deshabilitado si la orden tiene cualquier comprobante (incluso anulado) */}
                                         <BotonEliminarOrden
                                             idOrden={orden.id_orden}

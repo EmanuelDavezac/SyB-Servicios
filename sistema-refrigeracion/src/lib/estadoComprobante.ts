@@ -26,6 +26,10 @@ export function calcularEstado(saldoPendiente: number, montoTotal: number): Esta
 // que la orden se facture después.
 export const TIPOS_COMPROBANTE_FACTURABLE = ["Factura"] as const;
 
+// Los remitos se guardan en `comprobante` con este tipo, pero se listan y
+// emiten desde su propia seccion (/remitos), no desde /comprobantes.
+export const TIPO_REMITO = "Remito";
+
 export function esTipoFacturable(tipo: string | null | undefined): boolean {
   return !!tipo && (TIPOS_COMPROBANTE_FACTURABLE as readonly string[]).includes(tipo);
 }

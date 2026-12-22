@@ -54,7 +54,8 @@ export default function ModalComprobante({ ordenes, openWithOrdenId }: Props) {
     const [stockInsuficiente, setStockInsuficiente] = useState<StockInsuficienteItem[] | null>(null);
 
     const [idOrden, setIdOrden] = useState("");
-    const [tipo, setTipo] = useState("Factura");
+    // Los remitos se emiten desde /remitos (ModalRemito): acá solo facturas.
+    const tipo: string = "Factura";
     const [fiscal, setFiscal] = useState(true);
     const [puntoVenta, setPuntoVenta] = useState("");
     const [letraNumero, setLetraNumero] = useState("");
@@ -216,10 +217,6 @@ export default function ModalComprobante({ ordenes, openWithOrdenId }: Props) {
     /* Orden seleccionada — se usa para autocompletar cliente y N° de orden */
     const ordenSeleccionada = ordenes.find((o) => String(o.id_orden) === idOrden);
 
-    function handleCambiarTipo(nuevoTipo: string) {
-        setTipo(nuevoTipo);
-    }
-
     function handleCambiarFiscal(nuevoFiscal: boolean) {
         setFiscal(nuevoFiscal);
     }
@@ -258,7 +255,6 @@ export default function ModalComprobante({ ordenes, openWithOrdenId }: Props) {
 
     function resetForm() {
         setIdOrden("");
-        setTipo("Factura");
         setFiscal(true);
         setPuntoVenta("");
         setLetraNumero("");
@@ -382,7 +378,7 @@ export default function ModalComprobante({ ordenes, openWithOrdenId }: Props) {
                             <div>
                                 <h3 className="text-lg font-bold tracking-wide">Nuevo Comprobante</h3>
                                 <p className="text-blue-100 text-xs mt-0.5">
-                                    Generá un comprobante o remito. Recibos, presupuestos e informes técnicos tienen su propio flujo.
+                                    Generá una factura. Remitos, recibos, presupuestos e informes técnicos tienen su propio flujo.
                                 </p>
                             </div>
                             <button
@@ -447,15 +443,10 @@ export default function ModalComprobante({ ordenes, openWithOrdenId }: Props) {
                                 </h4>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-xs font-medium text-gray-500 mb-1">Tipo *</label>
-                                        <select
-                                            value={tipo}
-                                            onChange={(e) => handleCambiarTipo(e.target.value)}
-                                            className={inputCls}
-                                        >
-                                            <option value="Factura">Factura</option>
-                                            <option value="Remito">Remito</option>
-                                        </select>
+                                        <label className="block text-xs font-medium text-gray-500 mb-1">Tipo</label>
+                                        <div className="w-full border rounded-lg px-3 py-2 text-sm bg-gray-50 text-gray-700">
+                                            Factura
+                                        </div>
                                     </div>
                                     {esFactura ? (
                                         <div>

@@ -85,7 +85,6 @@ export default function FiltrosComprobantes() {
                 >
                     <option value="">Todos los Comprobantes</option>
                     <option value="Factura">Factura</option>
-                    <option value="Remito">Remito</option>
                     <option value="Recibo">Recibo</option>
                 </select>
 

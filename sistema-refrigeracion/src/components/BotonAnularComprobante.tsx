@@ -6,9 +6,12 @@ import ModalConfirmacion from "@/components/ModalConfirmacion";
 
 interface Props {
     idComprobante: number;
+    /** Un remito no movio stock: el mensaje no promete devolverlo. */
+    esRemito?: boolean;
 }
 
-export default function BotonAnularComprobante({ idComprobante }: Props) {
+export default function BotonAnularComprobante({ idComprobante, esRemito = false }: Props) {
+    const titulo = esRemito ? "Anular remito" : "Anular comprobante";
     const [isPending, startTransition] = useTransition();
     const [showConfirm, setShowConfirm] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -27,7 +30,7 @@ export default function BotonAnularComprobante({ idComprobante }: Props) {
         startTransition(async () => {
             const resultado = await anularComprobante(idComprobante);
             if (!resultado.success) {
-                setError(resultado.error || "Error al anular el comprobante.");
+                setError(resultado.error || (esRemito ? "Error al anular el remito." : "Error al anular el comprobante."));
                 return;
             }
             setShowConfirm(false);
@@ -39,7 +42,7 @@ export default function BotonAnularComprobante({ idComprobante }: Props) {
             <button
                 onClick={handleAbrir}
                 disabled={isPending}
-                title="Anular comprobante"
+                title={titulo}
                 className="text-red-500 hover:text-red-700 transition disabled:opacity-50"
             >
                 {isPending ? "..." : <i className="fas fa-ban"></i>}
@@ -47,9 +50,11 @@ export default function BotonAnularComprobante({ idComprobante }: Props) {
 
             <ModalConfirmacion
                 isOpen={showConfirm}
-                titulo="Anular comprobante"
-                mensaje="¿Anular este comprobante? Se devolverá al stock los insumos descontados."
-                labelConfirmar="Anular comprobante"
+                titulo={titulo}
+                mensaje={esRemito
+                    ? "¿Anular este remito? Queda registrado como anulado y su número no se reutiliza."
+                    : "¿Anular este comprobante? Se devolverá al stock los insumos descontados."}
+                labelConfirmar={titulo}
                 labelProcesando="Anulando..."
                 iconoConfirmar="fa-ban"
                 procesando={isPending}
